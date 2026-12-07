@@ -4,7 +4,7 @@ import type { MockScene, SceneKind } from '../types'
 
 export function MockScenePanel({ onError }: { onError: (m: string) => void }) {
   const [scene, setScene] = useState<MockScene>({
-    kind: 'sky', distance_m: 0.5, ice_thickness_m: 0.25, eps_ice: 3.2, noise: 0.002,
+    kind: 'sky', distance_m: 0.5, ice_thickness_m: 0.25, eps_ice: 3.2, tan_d_ice: 0.002, noise: 0.002,
   })
 
   const apply = async (s: MockScene) => {

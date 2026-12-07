@@ -1,17 +1,4 @@
 """End-to-end API flow using the simulated VNA."""
-import pytest
-from fastapi.testclient import TestClient
-
-from app import main
-
-
-@pytest.fixture()
-def client(tmp_path, monkeypatch):
-    monkeypatch.setattr(main, "DATA_DIR", tmp_path)
-    main.state = main.State()
-    return TestClient(main.app)
-
-
 SWEEP = {"start_hz": 0.75e9, "stop_hz": 3.0e9, "points": 226, "averages": 2}
 
 
@@ -34,10 +21,10 @@ def test_full_ice_workflow(client):
     assert res["background_subtracted"]
     assert abs(res["picks"]["thickness_m"] - 0.30) < 0.02
 
-    saved = client.post("/api/measurements", json={"name": "ice 30cm", "notes": "mock"}).json()
-    assert saved["name"] == "ice_30cm"
-    assert client.get("/api/measurements").json()[0]["name"] == "ice_30cm"
-    loaded = client.post("/api/measurements/ice_30cm/load").json()
+    saved = client.post("/api/measurements", json={"name": "ice 30cm", "folder": "lake/day1",
+                                                    "notes": "mock"}).json()
+    assert saved["path"] == "lake/day1/ice_30cm.s2p"
+    loaded = client.post("/api/library/load", json={"path": saved["path"]}).json()
     assert loaded["points"] == 226
 
 

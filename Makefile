@@ -18,15 +18,19 @@ ifeq ($(OS),Windows_NT)
   CLEAN_PY := powershell -NoProfile -Command "Get-ChildItem -Recurse -Directory -Include __pycache__,.pytest_cache | Remove-Item -Recurse -Force"
   RMDIR     = powershell -NoProfile -Command "if (Test-Path '$(1)') { Remove-Item -Recurse -Force '$(1)' }"
   OPEN     := start ""
+  # Kill whatever still listens on the dev ports (orphans left by Ctrl+C in Git Bash),
+  # plus any python from this repo's .venv (the uvicorn reload worker holds the COM port).
+  STOP     := powershell -NoProfile -Command "Get-NetTCPConnection -State Listen -LocalPort $(PORT),5173 -ErrorAction SilentlyContinue | Select-Object -Unique @{Name='Id';Expression='OwningProcess'} | Stop-Process -Force -ErrorAction SilentlyContinue; Get-Process python -ErrorAction SilentlyContinue | Where-Object Path -Like '*backend*.venv*' | Stop-Process -Force -ErrorAction SilentlyContinue"
 else
   CLEAN_PY := find . -type d \( -name __pycache__ -o -name .pytest_cache \) -prune -exec rm -rf {} +
   RMDIR     = rm -rf $(1)
   OPEN     := $(if $(shell command -v xdg-open 2>/dev/null),xdg-open,open)
+  STOP     := -pkill -f "uvicorn app.main"; pkill -f "vite" || true
 endif
 
 .DEFAULT_GOAL := help
 .PHONY: help setup setup-backend setup-frontend dev backend frontend api-docs \
-        test build lint check synth ascan overlap-sim clean clean-all
+        stop test build lint check synth ascan overlap-sim clean clean-all
 
 help:
 	@echo "MECH421 Final Project"
@@ -41,6 +45,7 @@ help:
 	@echo "    make backend          Backend only:  http://127.0.0.1:$(PORT)  (PORT=8000)"
 	@echo "    make frontend         GUI only:      http://localhost:5173 (needs the backend)"
 	@echo "    make api-docs         Open the interactive API docs"
+	@echo "    make stop             Kill leftover backend/GUI processes (ports $(PORT)/5173, COM port held)"
 	@echo ""
 	@echo "  Check"
 	@echo "    make test             Backend tests (processing, NanoVNA protocol, API with simulator)"
@@ -79,6 +84,9 @@ frontend:
 
 api-docs:
 	$(OPEN) http://127.0.0.1:$(PORT)/docs
+
+stop:
+	$(STOP)
 
 # ---------------------------------------------------------------- check
 test:

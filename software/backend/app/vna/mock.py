@@ -21,6 +21,9 @@ class MockScene:
     distance_m: float = 0.5    # antenna to plate / ice surface
     ice_thickness_m: float = 0.25
     eps_ice: float = 3.2
+    tan_d_ice: float = 0.002   # loss tangent of the ice (wet ice is much lossier)
+    substrate: str = "water"   # what is under the ice: water | concrete | air | metal | custom
+    gap_m: float = 0.0         # air gap between the ice and the substrate
     noise: float = 2e-3
 
 
@@ -65,12 +68,12 @@ class MockVNA(VNA):
         if s.kind == "plate":
             return h * spread * -1.0 * np.exp(-2j * np.pi * f * t_s)
         if s.kind == "ice":
-            n = np.sqrt(s.eps_ice)
-            r_s = (1 - n) / (1 + n)
-            r_b = (n - np.sqrt(80)) / (n + np.sqrt(80))
-            t_b = t_s + 2 * s.ice_thickness_m * n / C0
-            return h * spread * (r_s * np.exp(-2j * np.pi * f * t_s)
-                                 + 0.9 * (1 - r_s**2) * r_b * np.exp(-2j * np.pi * f * t_b))
+            # Same physics as the permittivity model (all internal multiples).
+            from ..permittivity import stack_reflection
+
+            gamma = stack_reflection(f, s.eps_ice, s.tan_d_ice, s.ice_thickness_m, s.distance_m,
+                                     substrate=s.substrate, gap_m=s.gap_m)
+            return h * spread * gamma * np.exp(-2j * np.pi * f * t_s)
         return np.zeros_like(f, dtype=complex)
 
     def _noise(self, n: int) -> np.ndarray:

@@ -1,0 +1,36 @@
+{
+  "antenna_height_m": 0.2,
+  "range_offset_m": 0.65,
+  "surface_tol_m": 0.05,
+  "eps_r": 3.15,
+  "eps_min": 2.9,
+  "eps_max": 3.4,
+  "d_min_m": 0.03,
+  "d_max_m": 0.5,
+  "s11_max": 1.0,
+  "noise_max_db": -25.0,
+  "match_db": -6.0,
+  "bad_run": 3,
+  "f_lo_steps_hz": [
+    0.0,
+    100000000.0,
+    200000000.0
+  ],
+  "f_hi_steps_hz": [
+    0.0,
+    100000000.0,
+    200000000.0,
+    300000000.0,
+    400000000.0
+  ],
+  "windows": [
+    "hann",
+    "kaiser6",
+    "blackman"
+  ],
+  "control_margin_db": 10.0,
+  "prominence_db": 1.0,
+  "resolve_fraction": 0.8,
+  "block_sweeps": 10,
+  "max_jump_m": 0.02
+}

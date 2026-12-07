@@ -35,6 +35,22 @@ class NanoVNAError(RuntimeError):
     pass
 
 
+def _unknown_command(lines: list[str], cmd: str) -> bool:
+    """The shell answers an unknown command with '<cmd>?'."""
+    return any(ln.strip() == f"{cmd}?" for ln in lines)
+
+
+def _refused(start: float, stop: float, points: int, reply: list[str],
+             got: tuple[float, float] | None = None) -> str:
+    msg = f"The NanoVNA refused {start / 1e6:.0f}-{stop / 1e6:.0f} MHz ({points} points)"
+    if got:
+        msg += f" and kept sweeping {got[0] / 1e6:.0f}-{got[1] / 1e6:.0f} MHz"
+    msg += (". Its firmware probably doesn't go that high (stock NanoVNA-H: 1.5 GHz, "
+            "DiSlord firmware: about 2.7 GHz); check by setting STOP on the device itself.")
+    text = " | ".join(ln.strip() for ln in reply if ln.strip())[:120]
+    return msg + (f" Device said: {text}" if text else "")
+
+
 class NanoVNA(VNA):
     kind = "nanovna"
 
@@ -134,14 +150,18 @@ class NanoVNA(VNA):
             if len(rows) == points:
                 self._has_scan = True
                 return rows[:, 0], rows[:, 1] + 1j * rows[:, 2], rows[:, 3] + 1j * rows[:, 4]
-            if self._has_scan is None:
-                self._has_scan = False  # firmware without `scan`: use the fallback from now on
+            if self._has_scan is None and _unknown_command(lines, "scan"):
+                # Old firmware without `scan`: use sweep + data from now on.
+                self._has_scan = False
             else:
-                raise NanoVNAError(f"scan returned {len(rows)} rows, expected {points}: {lines[:3]}")
+                # The firmware knows `scan` but refused this one, usually because the range
+                # is outside what it allows. Don't fall back: that would quietly sweep the
+                # old range instead.
+                raise NanoVNAError(_refused(start, stop, points, lines))
         return self._legacy_scan(start, stop, points)
 
     def _legacy_scan(self, start: float, stop: float, points: int):
-        self.command(f"sweep {int(start)} {int(stop)} {points}")
+        reply = self.command(f"sweep {int(start)} {int(stop)} {points}")
         time.sleep(0.2 + 0.02 * points)  # let at least one full sweep finish
         f = parse_rows(self.command("frequencies"), ncols=1)[:, 0]
         d0 = parse_rows(self.command("data 0"), ncols=2)
@@ -149,6 +169,11 @@ class NanoVNA(VNA):
         n = min(len(f), len(d0), len(d1))
         if n == 0:
             raise NanoVNAError("NanoVNA returned no sweep data")
+        # Firmware that rejects a range keeps sweeping the previous one: check we got ours.
+        tol = max(1e6, 0.01 * (stop - start))
+        if abs(f[0] - start) > tol or abs(f[n - 1] - stop) > tol:
+            raise NanoVNAError(_refused(start, stop, points, reply,
+                                        got=(float(f[0]), float(f[n - 1]))))
         return f[:n], d0[:n, 0] + 1j * d0[:n, 1], d1[:n, 0] + 1j * d1[:n, 1]
 
     def close(self) -> None:
@@ -174,10 +199,8 @@ def parse_rows(lines: list[str], ncols: int) -> np.ndarray:
 
 def list_ports() -> list[dict]:
     """Serial ports on this computer, with a flag for ports that look like a NanoVNA."""
-    try:
-        from serial.tools import list_ports as lp
-    except ImportError:
-        return []
+    from serial.tools import list_ports as lp  # ImportError here = pyserial missing: run `uv sync`
+
     out = []
     for p in lp.comports():
         likely = (p.vid, p.pid) == STM32_VCP or "nanovna" in (p.description or "").lower()

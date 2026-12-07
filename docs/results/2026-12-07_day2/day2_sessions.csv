@@ -1,0 +1,20 @@
+session,start_local,band_MHz,points,sweeps,duration_s,notes,background_used,noise_below_1p5GHz_dB,noise_1p5_2p2GHz_dB,noise_above_2p2GHz_dB,drift_dB,stop_reason,error,echoes_to_1p5GHz,echoes_to_2p2GHz,status
+Day2/Roof,11:20:54,500-1500,101,21,9.7,,(is a background),-40.3,-42.3,,-40.3,stopped by user,,,,used
+Day2/IceWaterRoof1,11:22:00,500-1500,101,23,10.6,,Day2/Roof,-37.8,-35.0,,-42.6,stopped by user,,1.078 m (-30 dB),,used
+Day2/IceWaterRoof2,11:24:36,500-1500,101,22,10.1,Flat side up,Day2/Roof,-37.3,-33.6,,-38.9,stopped by user,,1.105 m (-31 dB),,used
+Day2/IceWaterRoof3,11:25:28,500-1500,101,33,15.2,"Flat side up, 30cm",Day2/Roof,-36.7,-36.7,,-44.1,stopped by user,,1.136 m (-33 dB),,used
+Day2/IceWaterRoof3_20261207-112546,11:25:46,500-1500,101,39,18.0,"Flat side up, 30cm",Day2/Roof,-31.0,-29.9,,-27.7,stopped by user,,1.010 m (-39 dB),,used
+Day2/Sky,11:33:50,500-2700,101,25,12.0,,(is a background),-43.5,-27.2,-9.4,-25.4,stopped by user,,,,used
+Day2/IceWaterSky1,11:34:51,500-2700,101,26,12.5,"flat up, 20",Day2/Sky,-37.0,-25.5,-8.4,-19.6,stopped by user,,0.992 m (-27 dB),0.847 m (-35 dB); 1.043 m (-29 dB); 1.333 m (-42 dB),used
+Day2/IceWaterSky2,11:36:20,500-2700,101,62,29.7,"flat up, 20",Day2/Sky,-32.3,-24.8,-8.3,-22.0,stopped by user,,0.892 m (-34 dB); 1.273 m (-42 dB),0.880 m (-39 dB); 1.071 m (-35 dB),used
+Day2/IceSky1,11:37:57,500-2700,101,30,14.4,"flat up, 20",Day2/Sky,-43.8,-27.3,-9.1,-23.2,stopped by user,,0.989 m (-30 dB); 1.327 m (-52 dB),0.869 m (-37 dB); 1.057 m (-34 dB),used
+Day2/Water1.5g,11:38:59,500-1500,101,15,6.9,"flat up, 20",Day2/Sky1.5_20261207-114528,-30.1,-30.4,,-28.4,error,"ClearCommError failed (PermissionError(13, 'The device does ",0.902 m (-34 dB),,ended with USB serial error after 15 sweeps (data before it is fine)
+Day2/Water1.5g_20261207-113923,11:39:23,500-1500,101,10,4.6,"flat up, 20",Day2/Sky1.5_20261207-114528,-29.9,-29.6,,-27.2,error,"ClearCommError failed (PermissionError(13, 'The device does ",0.825 m (-29 dB); 1.416 m (-48 dB),,ended with USB serial error after 10 sweeps (data before it is fine)
+Day2/Water1.5GSky,11:42:41,500-1500,101,39,18.0,,Day2/Sky1.5_20261207-114528,-28.0,-20.6,,-30.5,stopped by user,,0.831 m (-40 dB); 1.191 m (-43 dB),,used
+Day2/Ice1.5GSky,11:43:54,500-1500,101,17,7.8,20cm,Day2/Sky1.5_20261207-114528,-20.3,-12.1,,-21.3,stopped by user,,0.904 m (-33 dB),,"noisy (−20 dB), 3 outlier sweeps: something moved"
+Ice1.5GSky,11:44:43,500-1500,101,6,2.8,,Day2/Sky1.5_20261207-114528,-43.7,-38.4,,-44.6,stopped by user,,,,saved outside Day2; strong −19.5 dB echo at 0.66 m (object at antenna)
+Ice1.5GSky_20261207-114453,11:44:53,500-1500,101,9,4.2,,Day2/Sky1.5_20261207-114528,-43.3,-37.6,,-44.3,stopped by user,,,,saved outside Day2; same strong echo at 0.66 m
+Day2/Sky1.5,11:45:16,500-1500,101,13,6.0,,(is a background),-25.3,-27.5,,-26.2,stopped by user,,,,noisy first take; second take used as background
+Day2/Sky1.5_20261207-114528,11:45:28,500-1500,101,12,5.6,,(is a background),-42.4,-37.7,,-46.8,stopped by user,,,,used
+Day2/IceWater1.5GSky,11:46:18,500-1500,101,36,16.6,20cm,Day2/Sky1.5_20261207-114528,-40.6,-39.1,,-42.8,stopped by user,,0.994 m (-27 dB),,used
+Day2/Ice1.5GSky_20261207-114719,11:47:19,500-1500,101,25,11.5,20cm,Day2/Sky1.5_20261207-114528,-39.2,-37.9,,-37.7,stopped by user,,1.070 m (-31 dB),,used
